@@ -18,7 +18,7 @@ export function signTrips(trips: TripsQuery): TripsQuery {
 /**
  * Adds a `signature` field to a a trip pattern object. Clients must send the
  * pattern back unchanged for the signature to verify. Without a
- * TRIP_SIGNING_KEY, the pattern is returned unsigned.
+ * SIGNING_KEY, the pattern is returned unsigned.
  */
 export function signTripPattern<T extends object>(
   tripPattern: T,
