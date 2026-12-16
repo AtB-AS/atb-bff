@@ -18,7 +18,8 @@ export const BONUS_INVITE_KEY_B: string | undefined =
   process.env.BONUS_INVITE_KEY_B;
 export const STOP_SIGNAL_BUTTON_INVITE_KEY: string | undefined =
   process.env.STOP_SIGNAL_BUTTON_INVITE_KEY;
-export const SIGNING_KEY: string | undefined = process.env.SIGNING_KEY;
+export const TRIP_SIGNING_KEY: string | undefined =
+  process.env.TRIP_SIGNING_KEY;
 
 export const ET_CLIENT_NAME = process.env.CLIENT_NAME || 'atb-bff';
 

@@ -1,5 +1,5 @@
 import {createHmac} from 'crypto';
-import {SIGNING_KEY} from '../../../config/env';
+import {TRIP_SIGNING_KEY} from '../../../config/env';
 import {TripsQuery} from './journey-gql/trip.graphql-gen';
 
 /**
@@ -23,10 +23,10 @@ export function signTrips(trips: TripsQuery): TripsQuery {
 export function signTripPattern<T extends object>(
   tripPattern: T,
 ): T & {signature?: string} {
-  if (!SIGNING_KEY) return tripPattern;
+  if (!TRIP_SIGNING_KEY) return tripPattern;
   return {
     ...tripPattern,
-    signature: tripPatternSignature(SIGNING_KEY, tripPattern),
+    signature: tripPatternSignature(TRIP_SIGNING_KEY, tripPattern),
   };
 }
 
