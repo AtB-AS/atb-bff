@@ -303,6 +303,8 @@ export default (): ITrips_v2 => {
         duration,
         walkDistance,
         legs: adjustedLegs,
+        // Only trip patterns from the initial trip search are signed.
+        signature: undefined,
       });
     },
   };

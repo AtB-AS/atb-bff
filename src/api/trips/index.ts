@@ -1,4 +1,5 @@
 import Hapi from '@hapi/hapi';
+import * as Boom from '@hapi/boom';
 import {ITrips_v2} from '../../service/interface';
 import {
   BookingTripsQueryParameters,
@@ -21,6 +22,7 @@ import {
   TripsQuery,
   TripsQueryVariables,
 } from '../../service/impl/trips/journey-gql/trip.graphql-gen';
+import {signTripPattern, signTrips} from '../../service/impl/trips/signature';
 
 const RETRY_LIMIT = 5;
 
@@ -68,7 +70,10 @@ export default (server: Hapi.Server) => (service: ITrips_v2) => {
         retryCount++;
         cursor = retryCursor;
       }
-      return result!;
+      if (!result) {
+        return Boom.internal('Trip search returned no result');
+      }
+      return signTrips(result);
     },
   });
 
@@ -83,7 +88,7 @@ export default (server: Hapi.Server) => (service: ITrips_v2) => {
     handler: async (request, h) => {
       const query = request.payload as unknown as NonTransitTripsQueryVariables;
       const result = await service.getNonTransitTrips(query, h.request);
-      return result.unwrap();
+      return result.unwrap().map(signTripPattern);
     },
   });
 
