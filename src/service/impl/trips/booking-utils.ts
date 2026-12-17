@@ -62,6 +62,16 @@ export const getBookingInfo = async (
           availability: BookingAvailabilityType.BookingNotSupported,
         };
       }
+      if (!offers.data.every((offer) => doesOfferCoverTrip(offer, trip))) {
+        /*
+         * The trip requires several tickets per traveller (e.g. one per leg),
+         * but the sales service only returns one offer per traveller. Selling
+         * that offer would give the user a ticket for only part of the trip.
+         */
+        return {
+          availability: BookingAvailabilityType.BookingNotSupported,
+        };
+      }
       const offer = offers.data[0];
       const totalTravellerCount = travellers.reduce(
         (sum, traveller) => sum + traveller.count,
@@ -186,6 +196,30 @@ async function fetchOffers(
       },
     },
     SALES_BASEURL,
+  );
+}
+
+/** Same value as `OfferValidity::PointToPoint` in the sales service. */
+const POINT_TO_POINT_ROUTE_TYPE = 2;
+
+/**
+ * Checks that a point-to-point offer is valid from the first to the last
+ * transit stop of the trip. Offers without point-to-point validity (zonal or
+ * non-geographical) are not checked.
+ */
+export function doesOfferCoverTrip(
+  offer: Pick<TicketOffer, 'route'>,
+  trip: Pick<TripPatternFragment, 'legs'>,
+): boolean {
+  if (offer.route?.type !== POINT_TO_POINT_ROUTE_TYPE) return true;
+
+  const transitLegs = trip.legs.filter((leg) => !!leg.serviceJourney);
+  const fromStopPlaceId = transitLegs[0]?.fromPlace.quay?.stopPlace?.id;
+  const toStopPlaceId =
+    transitLegs[transitLegs.length - 1]?.toPlace.quay?.stopPlace?.id;
+
+  return (
+    offer.route.from === fromStopPlaceId && offer.route.to === toStopPlaceId
   );
 }
 
