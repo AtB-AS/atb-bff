@@ -16,6 +16,7 @@ import {
   ServiceJourneySubscription,
 } from './vehicles-gql/service-journey-subscription.graphql-gen';
 import {createStaleVehicleUpdateFilter} from './utils';
+import {VehicleStatusEnumeration} from '../../../graphql/vehicles/vehicles-types_v2';
 
 export default (): IVehiclesService => ({
   async getServiceJourneyVehicles(query, request) {
@@ -41,7 +42,12 @@ export default (): IVehiclesService => ({
 
       const vehiclesData = result
         .flatMap((v) => v.data.vehicles)
-        .filter(Boolean) as GetServiceJourneyVehicles;
+        .filter(Boolean)
+        .filter(
+          // For cancelled trips, it doesn't make sense to show location even if
+          // it might be available.
+          (v) => v?.vehicleStatus !== VehicleStatusEnumeration.Cancelled,
+        ) as GetServiceJourneyVehicles;
 
       return Result.ok(vehiclesData);
     } catch (error) {
