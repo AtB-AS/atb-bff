@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.23.0](https://github.com/AtB-AS/atb-bff/compare/v3.22.0...v3.23.0) (2026-12-18)
+
+
+### Features
+
+* add HMAC signature to trip patterns ([#501](https://github.com/AtB-AS/atb-bff/issues/501)) ([d58d8b4](https://github.com/AtB-AS/atb-bff/commit/d58d8b46e208a7351446ea5c91d8ead00d06a7a1))
+* add support for planner-web params in trip search ([#497](https://github.com/AtB-AS/atb-bff/issues/497)) ([6f264e1](https://github.com/AtB-AS/atb-bff/commit/6f264e19586db20515ef39b2afb28d6198c05454))
+
+
+### Bug Fixes
+
+* block partial trip offers ([#502](https://github.com/AtB-AS/atb-bff/issues/502)) ([3b6c169](https://github.com/AtB-AS/atb-bff/commit/3b6c16908794dfe0b4bd26c5a8dd82f257905e47))
+* discard stale vehicle updates if we already have a newer one ([#498](https://github.com/AtB-AS/atb-bff/issues/498)) ([49f075e](https://github.com/AtB-AS/atb-bff/commit/49f075e4a8cb2ec84fddf5fcd5d1790dab6321cc))
+
 ## [3.22.0](https://github.com/AtB-AS/atb-bff/compare/v3.21.2...v3.22.0) (2026-11-13)
 
 
