@@ -1,5 +1,6 @@
 import Joi from 'joi';
 import {
+  DefinedDistanceQuery,
   StopPlaceConnectionsQuery,
   StopPlaceParentQuery,
   StopPlacesByModeQuery,
@@ -22,6 +23,15 @@ export const getStopPlaceConnectionsRequest = {
   }),
 };
 
+const stopPlaceId = Joi.string().pattern(/^NSR:StopPlace:\d+$/);
+
+export const getDefinedDistanceRequest = {
+  query: Joi.object<DefinedDistanceQuery>({
+    fromStopPlaceId: stopPlaceId.required(),
+    toStopPlaceId: stopPlaceId.required(),
+  }),
+};
+
 export const getStopPlaceParentRequest = {
   query: Joi.object<StopPlaceParentQuery>({
     id: Joi.string().required(),
@@ -32,3 +42,19 @@ export const getDistancesResult = Joi.object().pattern(
   Joi.string(),
   Joi.number(),
 );
+
+export const getNeighbourDistanceResult = Joi.object({
+  versions: Joi.array()
+    .items(
+      Joi.object({
+        distance: Joi.number().required(),
+        validityPeriod: Joi.object({
+          from: Joi.date().required(),
+          to: Joi.date().allow(null),
+        })
+          .unknown()
+          .required(),
+      }).unknown(),
+    )
+    .required(),
+}).unknown();

@@ -26,8 +26,14 @@ import {
   GetStopPlaceParentQueryVariables,
 } from './journey-gql/stop-place-parent.graphql-gen';
 import {StopPlaces, StopPlacesByModeQuery} from '../../types';
-import {getDistancesResult} from '../../../api/stop-places/schema';
-import {DistancesResult} from '../../../api/stop-places/types';
+import {
+  getDistancesResult,
+  getNeighbourDistanceResult,
+} from '../../../api/stop-places/schema';
+import {
+  DistancesResult,
+  NeighbourDistanceResult,
+} from '../../../api/stop-places/types';
 import Joi from 'joi';
 import {get} from '../../../utils/fetch-client';
 import {getOrg} from '../../../utils/get-org';
@@ -157,6 +163,47 @@ export default (): IStopPlacesService => {
         .filter(isDefined);
 
       return Result.ok(reachableStopPlaces);
+    },
+
+    async getDefinedDistance(query, request) {
+      const org = getOrg();
+      if (!org) {
+        return Result.err(
+          new APIError({message: 'ORG_ID must be set to look up distances'}),
+        );
+      }
+      try {
+        // Entur returns the same distance regardless of the direction
+        const result = await get<NeighbourDistanceResult | {status: number}>(
+          `/distance/neighbour-distances/${query.fromStopPlaceId}/${query.toStopPlaceId}?organisationId=${orgToEnturOrgNoMap[org]}`,
+          request,
+        );
+        // Entur includes the HTTP status in the body of error responses. Other
+        // errors than 404 fail the validation below.
+        if ('status' in result && result.status === 404) {
+          return Result.ok({isDefined: false});
+        }
+
+        const validationResult: Joi.ValidationResult<NeighbourDistanceResult> =
+          getNeighbourDistanceResult.validate(result);
+        if (validationResult.error) {
+          return Result.err(new APIError(validationResult.error));
+        }
+
+        // Entur can store several distances for the same pair, each with its own
+        // validity period ("versions"). Use the one that applies today.
+        const now = new Date();
+        const currentDistance = validationResult.value.versions.find(
+          ({validityPeriod: {from, to}}) => from <= now && (!to || now < to),
+        );
+        return Result.ok(
+          currentDistance
+            ? {isDefined: true, distance: currentDistance.distance}
+            : {isDefined: false},
+        );
+      } catch (error) {
+        return Result.err(new APIError(error));
+      }
     },
   };
 };

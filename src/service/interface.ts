@@ -1,3 +1,4 @@
+import {DefinedDistance} from '../api/stop-places/types';
 import {Result} from '@badrap/result';
 import {ReqRefDefaults, Request} from '@hapi/hapi';
 import {Boom} from '@hapi/boom';
@@ -56,6 +57,7 @@ import {
   ServiceJourneyVehicles,
   ServiceJourneyWithEstimatedCallsQuery,
   StationsQuery_v2,
+  DefinedDistanceQuery,
   StopPlaceConnectionsQuery,
   StopPlaces,
   StopPlacesByModeQuery,
@@ -224,6 +226,11 @@ export interface IStopPlacesService {
     query: StopPlaceConnectionsQuery,
     request: Request<ReqRefDefaults>,
   ): Promise<Result<StopPlaces, APIError>>;
+
+  getDefinedDistance(
+    query: DefinedDistanceQuery,
+    request: Request<ReqRefDefaults>,
+  ): Promise<Result<DefinedDistance, APIError>>;
 }
 
 export interface IEnrollmentService {
