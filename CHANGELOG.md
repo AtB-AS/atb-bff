@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.24.0](https://github.com/AtB-AS/atb-bff/compare/v3.23.0...v3.24.0) (2026-12-23)
+
+
+### Features
+
+* add endpoint for defined distance between stop places ([#503](https://github.com/AtB-AS/atb-bff/issues/503)) ([5809b6f](https://github.com/AtB-AS/atb-bff/commit/5809b6f08771e59fb48deaa1bfb36670384f0027))
+
 ## [3.23.0](https://github.com/AtB-AS/atb-bff/compare/v3.22.0...v3.23.0) (2026-12-18)
 
 
