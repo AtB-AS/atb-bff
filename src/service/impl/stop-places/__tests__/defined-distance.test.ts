@@ -12,14 +12,6 @@ const query = {
   fromStopPlaceId: 'NSR:StopPlace:51020',
   toStopPlaceId: 'NSR:StopPlace:47923',
 };
-const past = '2020-01-01T00:00:00Z';
-const future = '2999-01-01T00:00:00Z';
-
-const version = (distance: number, from: string, to?: string) => ({
-  distance,
-  isPricingPath: false,
-  validityPeriod: {from, to},
-});
 const mockResponse = (body: object) => jest.mocked(get).mockResolvedValue(body);
 
 const getDefinedDistance = () =>
@@ -32,35 +24,24 @@ describe('getDefinedDistance', () => {
   });
 
   it('returns the distance when it is defined', async () => {
-    mockResponse({id: 'a', versions: [version(40, past)]});
+    mockResponse({'NSR:StopPlace:1': 5, 'NSR:StopPlace:47923': 40});
 
     expect((await getDefinedDistance()).unwrap()).toEqual({
       isDefined: true,
       distance: 40,
     });
     expect(jest.mocked(get).mock.calls[0][0]).toBe(
-      '/distance/neighbour-distances/NSR:StopPlace:51020/NSR:StopPlace:47923?organisationId=18',
+      '/distance/stop-place-distances/connected/NSR:StopPlace:51020?organisationId=18',
     );
   });
 
-  it('is not defined when Entur returns 404', async () => {
-    mockResponse({status: 404});
+  it('is not defined when the stop places are not directly connected', async () => {
+    mockResponse({'NSR:StopPlace:1': 5});
     expect((await getDefinedDistance()).unwrap()).toEqual({isDefined: false});
   });
 
-  it('uses the currently valid version', async () => {
-    mockResponse({
-      versions: [
-        version(1, past, past),
-        version(2, past, future),
-        version(3, future),
-      ],
-    });
-    expect((await getDefinedDistance()).unwrap().distance).toBe(2);
-  });
-
-  it('is not defined when no version is currently valid', async () => {
-    mockResponse({versions: [version(1, past, past), version(3, future)]});
+  it('is not defined when Entur has no distances for the stop place', async () => {
+    mockResponse({title: 'Stop place does not exist', status: 404});
     expect((await getDefinedDistance()).unwrap()).toEqual({isDefined: false});
   });
 

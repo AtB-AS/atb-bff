@@ -42,19 +42,3 @@ export const getDistancesResult = Joi.object().pattern(
   Joi.string(),
   Joi.number(),
 );
-
-export const getNeighbourDistanceResult = Joi.object({
-  versions: Joi.array()
-    .items(
-      Joi.object({
-        distance: Joi.number().required(),
-        validityPeriod: Joi.object({
-          from: Joi.date().required(),
-          to: Joi.date().allow(null),
-        })
-          .unknown()
-          .required(),
-      }).unknown(),
-    )
-    .required(),
-}).unknown();
