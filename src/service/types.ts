@@ -60,6 +60,11 @@ export interface StopPlaceConnectionsQuery {
   transportSubmodes?: TransportSubmode[];
 }
 
+export interface DefinedDistanceQuery {
+  fromStopPlaceId: string;
+  toStopPlaceId: string;
+}
+
 export interface StopPlaceParentQuery {
   id: string;
 }

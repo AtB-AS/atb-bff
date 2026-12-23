@@ -158,6 +158,44 @@ export default (): IStopPlacesService => {
 
       return Result.ok(reachableStopPlaces);
     },
+
+    async getDefinedDistance(query, request) {
+      const org = getOrg();
+      if (!org) {
+        return Result.err(
+          new APIError({message: 'ORG_ID must be set to look up distances'}),
+        );
+      }
+      try {
+        // Returns only stop places with a distance defined directly from this one,
+        // not distances calculated via other stop places.
+        // Docs: https://petstore.swagger.io/?url=https://api.entur.io/distance/v3/api-docs#/Distance
+        const result = await get<DistancesResult | {status: number}>(
+          `/distance/stop-place-distances/connected/${query.fromStopPlaceId}?organisationId=${orgToEnturOrgNoMap[org]}`,
+          request,
+        );
+        // Entur returns 404 when the stop place has no distances. The status is
+        // included in the body, and other errors fail the validation below.
+        if ('status' in result && result.status === 404) {
+          return Result.ok({isDefined: false});
+        }
+
+        const validationResult: Joi.ValidationResult<DistancesResult> =
+          getDistancesResult.validate(result);
+        if (validationResult.error) {
+          return Result.err(new APIError(validationResult.error));
+        }
+
+        const distance = validationResult.value[query.toStopPlaceId];
+        return Result.ok(
+          distance === undefined
+            ? {isDefined: false}
+            : {isDefined: true, distance},
+        );
+      } catch (error) {
+        return Result.err(new APIError(error));
+      }
+    },
   };
 };
 

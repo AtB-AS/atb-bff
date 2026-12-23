@@ -1,11 +1,13 @@
 import Hapi from '@hapi/hapi';
 import {IStopPlacesService} from '../../service/interface';
 import {
+  getDefinedDistanceRequest,
   getStopPlaceConnectionsRequest,
   getStopPlaceParentRequest,
   getStopPlacesByModeRequest,
 } from './schema';
 import {
+  DefinedDistanceQuery,
   StopPlaceConnectionsQuery,
   StopPlaceParentQuery,
   StopPlacesByModeQuery,
@@ -50,6 +52,20 @@ export default (server: Hapi.Server) => (service: IStopPlacesService) => {
     handler: async (request, h) => {
       const query = request.query as unknown as StopPlaceConnectionsQuery;
       return (await service.getStopPlaceDistances(query, h.request)).unwrap();
+    },
+  });
+  server.route({
+    method: 'GET',
+    path: '/bff/v2/stop-places/distances/defined',
+    options: {
+      tags: ['api', 'stop', 'distances'],
+      validate: getDefinedDistanceRequest,
+      description:
+        'Check whether a distance is defined between two stop places, in either direction. Distances calculated via other stop places do not count as defined',
+    },
+    handler: async (request, h) => {
+      const query = request.query as unknown as DefinedDistanceQuery;
+      return (await service.getDefinedDistance(query, h.request)).unwrap();
     },
   });
   server.route({
